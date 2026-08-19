@@ -1,46 +1,46 @@
 import { defineStore } from "@deepseek-ai/dsh-client-runtime/client";
-import type { ThemePreference } from "@deepseek-ai/dsh-client-ui-theme/client";
 
 import {
-  DEFAULT_THEME_STUDIO_SETTINGS,
-  type ThemeStudioSettings,
-} from "../theme-settings.js";
+  DEFAULT_IMAGE_SKIN_SETTINGS,
+  type ImageSkinSettings,
+} from "../skin-settings.js";
 
-export type SaveStatus = "idle" | "saving" | "error";
-export interface ThemeStudioState {
-  activeScheme: "light" | "dark";
-  preference: ThemePreference;
-  saveStatus: SaveStatus;
-  settings: ThemeStudioSettings;
+export type SkinStatus =
+  | "idle"
+  | "loading"
+  | "analyzing"
+  | "preview"
+  | "applying"
+  | "active"
+  | "error";
+
+export interface ImageSkinState {
+  error: string | null;
+  imageUrl: string | null;
+  settings: ImageSkinSettings;
+  status: SkinStatus;
 }
 
-export function createThemeStudioStore(
-  initialSettings = DEFAULT_THEME_STUDIO_SETTINGS,
+export function createImageSkinStore(
+  initialSettings = DEFAULT_IMAGE_SKIN_SETTINGS,
 ) {
   return defineStore({
-    init: (): ThemeStudioState => ({
-      activeScheme: "light",
-      preference: "system",
-      saveStatus: "idle",
-      settings: { ...initialSettings },
+    init: (): ImageSkinState => ({
+      error: null,
+      imageUrl: null,
+      settings: structuredClone(initialSettings),
+      status: initialSettings.enabled ? "loading" : "idle",
     }),
     actions: {
-      syncSettings: (
-        draft,
-        settings: ThemeStudioSettings,
-      ) => {
-        draft.settings = { ...settings };
+      syncSettings: (draft, settings: ImageSkinSettings) => {
+        draft.settings = structuredClone(settings);
       },
-      syncTheme: (
-        draft,
-        preference: ThemePreference,
-        activeScheme: "light" | "dark",
-      ) => {
-        draft.preference = preference;
-        draft.activeScheme = activeScheme;
+      syncImageUrl: (draft, imageUrl: string | null) => {
+        draft.imageUrl = imageUrl;
       },
-      setSaveStatus: (draft, status: SaveStatus) => {
-        draft.saveStatus = status;
+      setStatus: (draft, status: SkinStatus, error: string | null = null) => {
+        draft.status = status;
+        draft.error = error;
       },
     },
   });

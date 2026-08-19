@@ -2,7 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 
 const clientPath = new URL("../lib/client.js", import.meta.url);
 const hostPath = new URL("../lib/index.js", import.meta.url);
-const budget = 240_000;
+const budget = 300_000;
 
 const [{ size }, client, host] = await Promise.all([
   stat(clientPath),
@@ -20,8 +20,8 @@ for (const forbidden of ["@workspace/ui", "pail-host", "data-pail-ui"]) {
   }
 }
 
-if (!client.includes('id: "dsh-theme"')) {
-  throw new Error("Client bundle does not register dsh-theme");
+if (!client.includes('id: "dsh-image-skin"')) {
+  throw new Error("Client bundle does not register dsh-image-skin");
 }
 
-console.log(`Validated dsh-theme client bundle: ${size} bytes`);
+console.log(`Validated dsh-image-skin client bundle: ${size} bytes`);

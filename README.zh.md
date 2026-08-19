@@ -1,63 +1,55 @@
-<p align="center">
-  <img src="./assets/readme/hero.svg" alt="dsh-theme：实时定制 DeepSeek Harness 的配色与字体" width="100%">
-</p>
+# dsh-image-skin
 
-<p align="center">
-  <a href="./README.md">English</a> | 中文
-</p>
-
-<p align="center">
-  <a href="https://github.com/oil-oil/dsh-theme/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/oil-oil/dsh-theme/ci.yml?style=flat-square&amp;label=CI"></a>
-  <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-3167E3?style=flat-square"></a>
-  <img alt="DeepSeek Harness" src="https://img.shields.io/badge/DeepSeek%20Harness-0.1.0--rc.6-3167E3?style=flat-square">
-</p>
-
-`dsh-theme` 是一个独立的社区插件，用于定制 DeepSeek Harness Web UI。修改会立即生效，并在当前浏览器刷新后自动恢复。
+一个纯客户端的 DeepSeek Harness 图片换肤插件：上传一张本地图片，自动生成克制的背景、语义配色和毛玻璃材质，同时保留 Harness 原有布局与字号。
 
 ## 功能
 
-- 浅色、深色和跟随系统三种模式。
-- 九组精选主题：清透蓝、暖纸绿、森林绿、冷白蓝、暖砂棕、冷灰紫、柔和灰、高对比蓝和玫瑰雾。
-- 实时调整强调色、背景色、文字色、表面色和侧栏色。
-- 分别设置界面字体和代码字体。
-- 分别设置界面字号和代码字号。
-- 使用带版本的浏览器本地配置，刷新后仍然保留。
+- 支持 PNG、JPEG、WebP，最大 12 MB
+- 在浏览器本地稳定提取色调并判断浅色/深色阅读模式
+- 可调整主体左右位置与画面焦点
+- 可调整阅读遮罩和毛玻璃强度
+- 通过 Harness Theme API 覆盖语义颜色
+- 图片 Blob 存 IndexedDB，版本化设置存 localStorage
+- 一键恢复插件启用前的主题与样式
+
+图片不会上传到第三方。本 MVP 暂不调用远程扩图或视觉服务。
 
 ## 安装
 
-```sh
-npx @deepseek-ai/dsh plugin --profile web add github:oil-oil/dsh-theme
+```bash
+npx @deepseek-ai/dsh plugin --profile web add github:jacey-wei/dsh-image-skin
 ```
 
-重启 `web` profile，然后打开**设置 → 外观**。
+重启 Web Profile，然后打开“设置 → 图片皮肤”。
 
-## 开发
+## 开发与验证
 
-```sh
+```bash
 pnpm install
 pnpm test
 pnpm typecheck
 pnpm build
 ```
 
-本地开发时可以直接安装目录：
+本地安装：
 
-```sh
-npx @deepseek-ai/dsh plugin --profile web add ./dsh-theme
+```bash
+npx @deepseek-ai/dsh plugin --profile web add ./dsh-image-skin
 ```
 
-## 能力边界
+## 实现链路
 
-插件只使用 Harness 官方 Theme 和 Slot API，因此可以在不替换 Harness 组件的情况下修改字体类型和语义字号。
+```text
+上传 -> 本地像素分析 -> 即时预览 -> Theme API + 可撤销运行时 CSS
+                                  \-> IndexedDB 图片 + localStorage 元数据
+```
 
-DeepSeek Harness Developer Preview 暂未向 Web 客户端开放第三方设置命名空间，因此主题值保存在当前 Harness 地址对应的浏览器存储中，不会同步到其他浏览器或不同地址下的 profile。
+Host 入口保持为空。`src/client/index.tsx` 管理插件生命周期；`image-analyzer.ts` 提取配色；`theme-tokens.ts` 生成 Harness 语义变量；`skin-runtime.ts` 只负责背景、阅读遮罩与材质，不修改字体、字号、间距、圆角和组件尺寸。
 
-Harness 目前没有提供统一的全局圆角 Token。`dsh-theme` 不使用脆弱的全局 CSS 覆盖，因此暂不支持修改组件圆角。
+## 致谢
 
-## 开源协议
+插件脚手架和 Harness 接入方式基于 MIT 许可的 [oil-oil/dsh-theme](https://github.com/oil-oil/dsh-theme)；图片换肤能力为独立改造。
 
-[MIT](LICENSE)
+## License
 
----
-
-这是一个独立的社区项目，与 DeepSeek 无隶属或背书关系。DeepSeek Harness Logo 来自 [DeepSeek Harness 官方仓库](https://github.com/deepseek-ai/deepseek-harness)，仅用于标明插件兼容的平台。
+MIT

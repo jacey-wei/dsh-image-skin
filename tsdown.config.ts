@@ -3,8 +3,8 @@ import { basename, dirname, resolve } from "node:path";
 
 import { defineConfig } from "tsdown";
 
-const PLUGIN_ID = "dsh-theme";
-const CSS_PREFIX = "\0dsh-theme-css:";
+const PLUGIN_ID = "dsh-image-skin";
+const CSS_PREFIX = "\0dsh-image-skin-css:";
 const CSS_SUFFIX = ".mjs";
 const CLIENT_EXTERNALS = [
   "react",
@@ -22,7 +22,7 @@ const CLIENT_EXTERNALS = [
 
 function inlineCssPlugin() {
   return {
-    name: "dsh-theme-inline-css",
+    name: "dsh-image-skin-inline-css",
     resolveId(source: string, importer?: string) {
       if (!source.endsWith(".css")) return null;
       const file =

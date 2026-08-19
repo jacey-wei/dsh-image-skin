@@ -1,242 +1,66 @@
 import type { ThemeTokenOverrides } from "@deepseek-ai/dsh-client-ui-theme/client";
 
-import type {
-  CodeFontId,
-  ThemeStudioSettings,
-  UiFontId,
-} from "../theme-settings.js";
+import type { ImageSkinSettings } from "../skin-settings.js";
 
-interface Palette {
-  accent: string;
-  background: string;
-  foreground: string;
-  surface: string;
-  inlineCode: string;
-  sidebar: string;
+function channels(hex: string): [number, number, number] {
+  return [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16)) as [
+    number,
+    number,
+    number,
+  ];
 }
 
-const UI_FONT_STACKS: Record<UiFontId, string> = {
-  system:
-    '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif',
-  inter:
-    'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif',
-  avenir:
-    '"Avenir Next", Avenir, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
-  rounded:
-    '"SF Pro Rounded", "Nunito Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
-  serif: '"Iowan Old Style", "Songti SC", "Noto Serif CJK SC", Georgia, serif',
-};
-
-const CODE_FONT_STACKS: Record<CodeFontId, string> = {
-  "sf-mono":
-    '"SF Mono", "JetBrains Mono", "Fira Code", Consolas, "Liberation Mono", monospace',
-  jetbrains:
-    '"JetBrains Mono", "SF Mono", "Fira Code", Consolas, "Liberation Mono", monospace',
-  "fira-code":
-    '"Fira Code", "SF Mono", "JetBrains Mono", Consolas, "Liberation Mono", monospace',
-  menlo: 'Menlo, Monaco, "SF Mono", Consolas, "Liberation Mono", monospace',
-  cascadia:
-    '"Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace',
-};
-
-function same(value: string) {
-  return { light: value, dark: value };
-}
-
-function scaled(value: number, delta: number): number {
-  return Math.max(9, value + delta);
-}
-
-function font(
-  size: number,
-  lineHeight: number,
-  delta: number,
-  family: string,
-  weight?: number,
-  style?: "italic",
-): string {
-  return [
-    style,
-    weight,
-    `${scaled(size, delta)}px/${scaled(lineHeight, delta)}px`,
-    family,
-  ]
-    .filter((part) => part !== undefined)
-    .join(" ");
-}
-
-function typography(settings: ThemeStudioSettings): ThemeTokenOverrides {
-  const uiDelta = settings.uiFontSize - 14;
-  const codeDelta = settings.codeFontSize - 12;
-  const uiFamily = UI_FONT_STACKS[settings.uiFont];
-  const codeFamily = CODE_FONT_STACKS[settings.codeFont];
-  const ui = (
-    size: number,
-    lineHeight: number,
-    weight?: number,
-    style?: "italic",
-  ) =>
-    same(
-      font(size, lineHeight, uiDelta, "var(--dsw-font-family)", weight, style),
-    );
-  const code = (size: number, lineHeight: number) =>
-    same(font(size, lineHeight, codeDelta, "var(--ds-font-family-code)"));
-
-  return {
-    "--dsw-font-family": same(uiFamily),
-    "--ds-font-family-code": same(codeFamily),
-    "--dsw-font-mono": same(codeFamily),
-
-    "--dsw-font-xl-24": ui(24, 32, 600),
-    "--dsw-font-l-20": ui(20, 28, 500),
-    "--dsw-font-m-18": ui(16, 28, 500),
-    "--dsw-font-base-16": ui(16, 24),
-    "--dsw-font-base-strong-16": ui(16, 24, 500),
-    "--dsw-font-s-14": ui(14, 22),
-    "--dsw-font-s-strong-14": ui(14, 22, 500),
-    "--dsw-font-xs-13": ui(13, 20),
-    "--dsw-font-xs-strong-13": ui(13, 20, 500),
-    "--dsw-font-xxs-12": ui(12, 18),
-    "--dsw-font-xxs-strong-12": ui(12, 18, 500),
-    "--dsw-font-xxxs-11": ui(11, 14),
-    "--dsw-font-xxxs-strong-11": ui(11, 14, 500),
-
-    "--dsw-font-markdown-h1": ui(24, 34, 700),
-    "--dsw-font-markdown-h2": ui(22, 32, 700),
-    "--dsw-font-markdown-h3": ui(20, 30, 700),
-    "--dsw-font-markdown-h4": ui(16, 28, 600),
-    "--dsw-font-markdown-base": ui(16, 28),
-    "--dsw-font-markdown-base-strong": ui(16, 28, 600),
-    "--dsw-font-markdown-base-italic": ui(16, 28, undefined, "italic"),
-    "--dsw-font-markdown-base-strong-italic": ui(16, 28, 600, "italic"),
-    "--dsw-font-markdown-table": ui(15, 25),
-    "--dsw-font-markdown-table-head": ui(15, 25, 500),
-    "--dsw-font-markdown-small": ui(14, 24),
-    "--dsw-font-markdown-small-strong": ui(14, 24, 600),
-    "--dsw-font-markdown-small-italic": ui(14, 24, undefined, "italic"),
-    "--dsw-font-markdown-small-strong-italic": ui(14, 24, 600, "italic"),
-    "--dsw-font-markdown-code": code(14, 22),
-    "--dsw-font-markdown-code-block": code(13, 22),
-    "--dsw-font-markdown-code-block-small": code(12, 18),
-  };
-}
-
-function palette(
-  settings: ThemeStudioSettings,
-  mode: "light" | "dark",
-): Palette {
-  const prefix = mode === "light" ? "light" : "dark";
-  return {
-    accent: settings[`${prefix}Accent`],
-    background: settings[`${prefix}Background`],
-    foreground: settings[`${prefix}Foreground`],
-    surface: settings[`${prefix}Surface`],
-    inlineCode: settings[`${prefix}InlineCode`],
-    sidebar: settings[`${prefix}Sidebar`],
-  };
+function alpha(hex: string, opacity: number): string {
+  const [r, g, b] = channels(hex);
+  return `rgb(${r} ${g} ${b} / ${opacity})`;
 }
 
 function mix(first: string, amount: number, second: string): string {
   return `color-mix(in oklch, ${first} ${amount}%, ${second})`;
 }
 
-export function buildThemeTokenOverrides(
-  settings: ThemeStudioSettings,
+export function buildSkinTokenOverrides(
+  settings: ImageSkinSettings,
 ): ThemeTokenOverrides {
-  const light = palette(settings, "light");
-  const dark = palette(settings, "dark");
-  const pair = (getValue: (colors: Palette) => string) => ({
-    light: getValue(light),
-    dark: getValue(dark),
-  });
+  const colors = settings.palette;
+  const same = (value: string) => ({ light: value, dark: value });
+  const workspace = alpha(colors.workspace, settings.workspaceOpacity);
+  const card = alpha(colors.card, settings.cardOpacity);
+  const sidebar = alpha(colors.sidebar, settings.sidebarOpacity);
 
   return {
-    ...typography(settings),
-    "--dsw-alias-bg-base": pair((colors) => colors.background),
-    "--dsw-alias-bg-layer-1": pair((colors) => colors.surface),
-    "--dsw-alias-bg-layer-2": pair((colors) =>
-      mix(colors.foreground, 5, colors.surface),
-    ),
-    "--dsw-alias-bg-layer-3": pair((colors) =>
-      mix(colors.foreground, 8, colors.surface),
-    ),
-    "--dsw-alias-bg-module-platform": pair((colors) =>
-      mix(colors.foreground, 5, colors.surface),
-    ),
-    "--dsw-alias-bg-overlay": pair((colors) => colors.surface),
-    "--dsw-alias-border-l1": pair((colors) =>
-      mix(colors.foreground, 14, colors.background),
-    ),
-    "--dsw-alias-border-l2": pair((colors) =>
-      mix(colors.foreground, 22, colors.background),
-    ),
-    "--dsw-alias-border-l3": pair((colors) =>
-      mix(colors.foreground, 28, colors.background),
-    ),
-    "--dsw-alias-border-l4": pair((colors) =>
-      mix(colors.foreground, 36, colors.background),
-    ),
-    "--dsw-alias-brand-primary": pair((colors) => colors.accent),
-    "--dsw-alias-button-info-fill": pair((colors) => colors.accent),
-    "--dsw-alias-button-info-hover": {
-      light: mix(light.accent, 86, light.foreground),
-      dark: mix(dark.accent, 82, dark.background),
-    },
-    "--dsw-alias-label-primary": pair((colors) => colors.foreground),
-    "--dsw-alias-label-secondary": pair((colors) =>
-      mix(colors.foreground, 62, colors.background),
-    ),
-    "--dsw-alias-label-tertiary": pair((colors) =>
-      mix(colors.foreground, 50, colors.background),
-    ),
-    "--dsw-alias-label-caption": pair((colors) =>
-      mix(colors.foreground, 40, colors.background),
-    ),
-    "--dsw-alias-label-dimmed": pair((colors) =>
-      mix(colors.foreground, 28, colors.background),
-    ),
-    "--dsw-alias-markdown-inline-code": pair(
-      (colors) => colors.inlineCode,
-    ),
-    "--dsw-alias-state-business-primary": pair((colors) => colors.accent),
-    "--dsw-alias-state-business-tertiary": pair((colors) =>
-      mix(colors.accent, 12, colors.background),
-    ),
-    "--dsw-alias-interactive-bg-hover": pair((colors) =>
-      mix(colors.foreground, 6, colors.background),
-    ),
-    "--dsw-alias-interactive-bg-hover-solid": pair((colors) =>
-      mix(colors.foreground, 6, colors.surface),
-    ),
-    "--dsw-alias-interactive-bg-hover-accent": pair((colors) =>
-      mix(colors.foreground, 14, colors.background),
-    ),
-    "--dsw-alias-interactive-bg-active": pair((colors) =>
-      mix(colors.foreground, 10, colors.background),
-    ),
-    "--dsw-specific-sidebar-fill": pair((colors) => colors.sidebar),
-    "--dsw-specific-sidebar-nav-item-active-accent": pair((colors) =>
-      mix(colors.accent, 12, colors.sidebar),
-    ),
-    "--dsw-specific-sidebar-nav-item-active": pair((colors) =>
-      mix(colors.foreground, 10, colors.sidebar),
-    ),
-    "--dsw-specific-sidebar-nav-item-hover": pair((colors) =>
-      mix(colors.foreground, 6, colors.sidebar),
-    ),
-    "--dsw-specific-bubble": pair((colors) =>
-      mix(colors.accent, 10, colors.background),
-    ),
-    "--dsw-specific-bubble-highlight": pair((colors) =>
-      mix(colors.accent, 20, colors.background),
-    ),
-
-    // TurnStatus currently consumes the static DeepSeek scale directly instead
-    // of a semantic alias. Keep the exception centralized until Harness exposes
-    // a dedicated status token.
-    "--dsw-static-deepseek-500": pair((colors) => colors.accent),
-    "--dsw-static-deepseek-200": pair((colors) =>
-      mix(colors.accent, 36, colors.background),
-    ),
+    "--dsw-alias-bg-base": same(workspace),
+    "--dsw-alias-bg-layer-1": same(card),
+    "--dsw-alias-bg-layer-2": same(alpha(colors.card, Math.min(0.98, settings.cardOpacity + 0.08))),
+    "--dsw-alias-bg-layer-3": same(alpha(colors.card, Math.min(0.99, settings.cardOpacity + 0.13))),
+    "--dsw-alias-bg-module-platform": same(card),
+    "--dsw-alias-bg-overlay": same(alpha(colors.card, 0.96)),
+    "--dsw-alias-border-l1": same(alpha(colors.border, 0.1)),
+    "--dsw-alias-border-l2": same(alpha(colors.border, 0.16)),
+    "--dsw-alias-border-l3": same(alpha(colors.border, 0.23)),
+    "--dsw-alias-border-l4": same(alpha(colors.border, 0.32)),
+    "--dsw-alias-brand-primary": same(colors.accent),
+    "--dsw-alias-button-info-fill": same(colors.accent),
+    "--dsw-alias-button-info-hover": same(mix(colors.accent, 82, colors.textPrimary)),
+    "--dsw-alias-label-primary": same(colors.textPrimary),
+    "--dsw-alias-label-secondary": same(colors.textSecondary),
+    "--dsw-alias-label-tertiary": same(mix(colors.textSecondary, 74, colors.background)),
+    "--dsw-alias-label-caption": same(mix(colors.textSecondary, 62, colors.background)),
+    "--dsw-alias-label-dimmed": same(mix(colors.textSecondary, 46, colors.background)),
+    "--dsw-alias-markdown-inline-code": same(alpha(colors.card, 0.88)),
+    "--dsw-alias-state-business-primary": same(colors.accent),
+    "--dsw-alias-state-business-tertiary": same(alpha(colors.accent, 0.14)),
+    "--dsw-alias-interactive-bg-hover": same(alpha(colors.textPrimary, 0.07)),
+    "--dsw-alias-interactive-bg-hover-solid": same(alpha(colors.card, 0.9)),
+    "--dsw-alias-interactive-bg-hover-accent": same(alpha(colors.accent, 0.15)),
+    "--dsw-alias-interactive-bg-active": same(alpha(colors.textPrimary, 0.11)),
+    "--dsw-specific-sidebar-fill": same(sidebar),
+    "--dsw-specific-sidebar-nav-item-active-accent": same(alpha(colors.accent, 0.2)),
+    "--dsw-specific-sidebar-nav-item-active": same(alpha(colors.textPrimary, 0.12)),
+    "--dsw-specific-sidebar-nav-item-hover": same(alpha(colors.textPrimary, 0.08)),
+    "--dsw-specific-bubble": same(alpha(colors.card, 0.74)),
+    "--dsw-specific-bubble-highlight": same(alpha(colors.accent, 0.2)),
+    "--dsw-static-deepseek-500": same(colors.accent),
+    "--dsw-static-deepseek-200": same(alpha(colors.accent, 0.38)),
   };
 }

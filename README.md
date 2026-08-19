@@ -1,63 +1,55 @@
-<p align="center">
-  <img src="./assets/readme/hero.svg" alt="dsh-theme: live palettes and typography for DeepSeek Harness" width="100%">
-</p>
+# dsh-image-skin
 
-<p align="center">
-  English | <a href="./README.zh.md">中文</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/oil-oil/dsh-theme/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/oil-oil/dsh-theme/ci.yml?style=flat-square&amp;label=CI"></a>
-  <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-3167E3?style=flat-square"></a>
-  <img alt="DeepSeek Harness" src="https://img.shields.io/badge/DeepSeek%20Harness-0.1.0--rc.6-3167E3?style=flat-square">
-</p>
-
-`dsh-theme` is a standalone community plugin for customizing the DeepSeek Harness Web UI. Changes are applied immediately and restored on refresh in the current browser.
+A client-only DeepSeek Harness plugin that turns one local image into a restrained, adaptive interface skin while preserving the original Harness layout and typography.
 
 ## Features
 
-- Light, dark, and system appearance modes.
-- Nine curated palettes: Clear Blue, Paper Green, Forest Green, Cool White, Warm Sand, Cool Violet, Soft Gray, High Contrast, and Rose Mist.
-- Live accent, background, foreground, surface, and sidebar color controls.
-- Separate UI and code font families.
-- Separate UI and code font sizes.
-- Versioned browser-local theme settings that survive refreshes.
+- Local PNG, JPEG, and WebP upload (up to 12 MB)
+- Deterministic palette and light/dark mode analysis in the browser
+- Subject-side and focal-point controls
+- Adjustable reading veil and glass strength
+- Harness Theme API integration for semantic colors
+- Image blobs in IndexedDB; versioned settings in localStorage
+- Exact reset of plugin-owned theme overrides and runtime styles
+
+Images never leave the browser. This MVP does not call a remote outpainting or vision service.
 
 ## Install
 
-```sh
-npx @deepseek-ai/dsh plugin --profile web add github:oil-oil/dsh-theme
+```bash
+npx @deepseek-ai/dsh plugin --profile web add github:jacey-wei/dsh-image-skin
 ```
 
-Restart the `web` profile, then open **Settings → Appearance**.
+Restart the web profile, then open **Settings → Image Skin**.
 
-## Development
+## Develop
 
-```sh
+```bash
 pnpm install
 pnpm test
 pnpm typecheck
 pnpm build
 ```
 
-For local development:
+Install the local build into the web profile:
 
-```sh
-npx @deepseek-ai/dsh plugin --profile web add ./dsh-theme
+```bash
+npx @deepseek-ai/dsh plugin --profile web add ./dsh-image-skin
 ```
 
-## Scope
+## Architecture
 
-The plugin uses the official Harness Theme and Slot APIs. Font families and semantic font sizes can therefore be changed without replacing Harness components.
+```text
+upload -> local pixel analysis -> preview -> Theme API + scoped runtime CSS
+                                      \-> IndexedDB image + localStorage metadata
+```
 
-DeepSeek Harness Developer Preview does not yet expose third-party settings namespaces to Web clients. Theme values are therefore stored under the current Harness origin in browser storage; they do not sync across browsers or profiles on different origins.
+The Host entry is intentionally empty. `src/client/index.tsx` owns the plugin lifecycle, `image-analyzer.ts` derives the palette, `theme-tokens.ts` compiles semantic Harness tokens, and `skin-runtime.ts` applies the background layer without changing font sizes, spacing, radii, or component geometry.
 
-Harness does not currently expose a global radius token. `dsh-theme` intentionally avoids fragile global CSS overrides, so component radius customization is not included.
+## Attribution
+
+The plugin scaffold and Harness integration pattern are based on [oil-oil/dsh-theme](https://github.com/oil-oil/dsh-theme), used under its MIT License. The image-skin implementation is a separate adaptation.
 
 ## License
 
-[MIT](LICENSE)
-
----
-
-This is an independent community project and is not affiliated with or endorsed by DeepSeek. The DeepSeek Harness logo is sourced from the [official DeepSeek Harness repository](https://github.com/deepseek-ai/deepseek-harness) and is used only to identify the compatible platform.
+MIT

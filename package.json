@@ -1,19 +1,19 @@
 {
-  "name": "dsh-theme",
-  "description": "Live theme editor for DeepSeek Harness with curated palettes and typography controls.",
+  "name": "dsh-image-skin",
+  "description": "Turn one image into a restrained, subject-aware DeepSeek Harness skin.",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "author": "oil-oil",
+  "author": "Jacey Wei",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/oil-oil/dsh-theme.git"
+    "url": "git+https://github.com/jacey-wei/dsh-image-skin.git"
   },
-  "homepage": "https://github.com/oil-oil/dsh-theme#readme",
+  "homepage": "https://github.com/jacey-wei/dsh-image-skin#readme",
   "bugs": {
-    "url": "https://github.com/oil-oil/dsh-theme/issues"
+    "url": "https://github.com/jacey-wei/dsh-image-skin/issues"
   },
-  "packageManager": "pnpm@10.16.1",
+  "packageManager": "pnpm@11.9.0",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -24,7 +24,7 @@
   "files": [
     "README.md",
     "README.zh.md",
-    "assets/readme/deepseek-harness.svg",
+    "LICENSE",
     "lib/index.js",
     "lib/client.js",
     "lib/client.js.map",
